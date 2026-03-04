@@ -1,0 +1,227 @@
+[
+    {
+        "model": "PLS",
+        "baseline_corr": "savgol5",
+        "Test_RMSE": 1.2791068650011983,
+        "Test_R2": 0.8769395778233594,
+        "Train_RMSE": 1.0519989794684785,
+        "Train_R2": 0.9281306510963636,
+        "CV_R2": 0.8823526108131594,
+        "training_time": 142.1457269191742,
+        "prediction_time": 0.014313936233520508,
+        "best_params": {
+            "model__n_components": 5
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    },
+    {
+        "model": "PLS",
+        "baseline_corr": "none",
+        "Test_RMSE": 1.027056883070075,
+        "Test_R2": 0.934489130548436,
+        "Train_RMSE": 1.042124920780951,
+        "Train_R2": 0.9249170707332256,
+        "CV_R2": 0.880276076326661,
+        "training_time": 137.99216175079346,
+        "prediction_time": 0.014418840408325195,
+        "best_params": {
+            "model__n_components": 10
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    },
+    {
+        "model": "PLS",
+        "baseline_corr": "fillpeaks",
+        "Test_RMSE": 1.2990897987884162,
+        "Test_R2": 0.8787781358996262,
+        "Train_RMSE": 1.0797339708240838,
+        "Train_R2": 0.9230820368402175,
+        "CV_R2": 0.8803432298331321,
+        "training_time": 139.9052767753601,
+        "prediction_time": 0.014104366302490234,
+        "best_params": {
+            "model__n_components": 5
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    },
+    {
+        "model": "PLS",
+        "baseline_corr": "snv",
+        "Test_RMSE": 1.1982664127144953,
+        "Test_R2": 0.9041000431217295,
+        "Train_RMSE": 1.0683780583806801,
+        "Train_R2": 0.9229659627162533,
+        "CV_R2": 0.8819712068688478,
+        "training_time": 140.66495633125305,
+        "prediction_time": 0.014575719833374023,
+        "best_params": {
+            "model__n_components": 10
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    },
+    {
+        "model": "PLS",
+        "baseline_corr": "savgol21",
+        "Test_RMSE": 1.1789666756900568,
+        "Test_R2": 0.9163079281236759,
+        "Train_RMSE": 1.0424563267901465,
+        "Train_R2": 0.9239750794096083,
+        "CV_R2": 0.880786659704193,
+        "training_time": 135.9406042098999,
+        "prediction_time": 0.014129638671875,
+        "best_params": {
+            "model__n_components": 10
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    },
+    {
+        "model": "PLS",
+        "baseline_corr": "savgol11",
+        "Test_RMSE": 1.2786230404719479,
+        "Test_R2": 0.8664459172896478,
+        "Train_RMSE": 1.1733208171882041,
+        "Train_R2": 0.9122856347168113,
+        "CV_R2": 0.8817047793204447,
+        "training_time": 138.28477025032043,
+        "prediction_time": 0.01424860954284668,
+        "best_params": {
+            "model__n_components": 5
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    },
+    {
+        "model": "PLS",
+        "baseline_corr": "savgolsnv",
+        "Test_RMSE": 1.1170155212975805,
+        "Test_R2": 0.9150370420510414,
+        "Train_RMSE": 1.0915946587109067,
+        "Train_R2": 0.9202288622544453,
+        "CV_R2": 0.8824061517563223,
+        "training_time": 141.70039820671082,
+        "prediction_time": 0.014246463775634766,
+        "best_params": {
+            "model__n_components": 5
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    },
+    {
+        "model": "PLS",
+        "baseline_corr": "detrend",
+        "Test_RMSE": 1.1459139262679634,
+        "Test_R2": 0.9110407677293464,
+        "Train_RMSE": 1.0070795208085614,
+        "Train_R2": 0.9319703582584683,
+        "CV_R2": 0.8936257313408122,
+        "training_time": 140.7326889038086,
+        "prediction_time": 0.01451563835144043,
+        "best_params": {
+            "model__n_components": 10
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    },
+    {
+        "model": "PLS",
+        "baseline_corr": "detrendsnv",
+        "Test_RMSE": 1.1354130217306577,
+        "Test_R2": 0.8983662367367498,
+        "Train_RMSE": 1.0116950931051272,
+        "Train_R2": 0.9343583889035161,
+        "CV_R2": 0.8933269184508511,
+        "training_time": 148.77574062347412,
+        "prediction_time": 0.014466524124145508,
+        "best_params": {
+            "model__n_components": 10
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    }
+]

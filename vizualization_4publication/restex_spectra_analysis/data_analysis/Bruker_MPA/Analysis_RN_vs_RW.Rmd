@@ -1,0 +1,445 @@
+---
+title: "Data Analysis"
+output:
+  html_document:
+    df_print: paged
+    fig.align: center
+    self_contained: yes
+    fig.height: 4
+    fig.width: 8
+    theme: united
+    toc: yes
+    toc_depth: 4
+    toc_float: yes
+    number_sections: no
+    code_folding: hide
+author: "Sebnem Sara Yayla"
+date: "`r format(Sys.time(), '%d %B %Y, %X')`"
+---
+
+For this analysis, the data collected from Bruker MPA is used. The analysis was conducted to see if there is a difference between washed (RW) or not washed (RN) samples.
+There is not clear difference between RN and RW groups without pretreatment while Detrend-SNV, Fillpeaks and SNV-Savitzky-Golay pretreatment combinations reveal clearer seperation.
+
+# Data Preparation
+### Load Packages
+
+```{r message=FALSE, warning=FALSE}
+
+Packages <- c("tidyverse","glue","dplyr","prospectr","RColorBrewer","baseline")
+
+for (p in Packages) {
+  library(p, character.only = TRUE)
+}
+```
+
+### Load spectra data
+
+```{r message=FALSE, warning=FALSE}
+
+work_dir <- "~/restex/restex_spectra_analysis/input_data"
+csv_file <- file.path(work_dir, "spectra_all.csv")
+Data_Raw <- read.csv(csv_file, header = TRUE, sep = ";", dec=",")
+
+
+# Extract experiment numbers
+exp_no <- sub("_.*", "", Data_Raw[,1])
+print(glue("The samples present in the data are: {list(unique(exp_no))}"))
+
+# Check for missing values
+print(glue("Mising values: {sum(is.na(Data_Raw))}"))
+
+```
+Wavenumber restristion was applied in the range from 7876.49 1/cm to 3787.81 1/cm.
+
+### Filter data
+
+```{r message=FALSE, warning=FALSE}
+data_filtered <- Data_Raw %>% filter((sample == "RW") | (sample == "RN"))
+data_filtered2 <- data_filtered[2:2308]
+
+# Wavenumber filtering
+wavenumbers <- as.numeric(sub("X", "", colnames(data_filtered2)))
+columns_to_keep <- (wavenumbers >= 3787.81 & wavenumbers <= 7876.49)
+filtered_spectra <- data_filtered2[, columns_to_keep]
+wavenumbers_filtered <- as.numeric(sub("X", "", colnames(filtered_spectra)))
+
+```
+
+# Pretreatment
+# Pretreatment Parameters
+
+```{r message=FALSE, warning=FALSE}
+## Detrend
+p = 3
+
+## Savitzky-Golay
+### m=differentiation order, p= polynomial order, w= window size
+m = 0
+p = 3
+w =21
+```
+
+# Select Pretreatment
+
+```{r message=FALSE, warning=FALSE}
+pretreatment.detrendsnv <- function(spectra_df, p = 3)
+  {
+    wavenumbers_detrend <- as.numeric(sub("X", "", colnames(spectra_df)))
+    spectra_detrend <- prospectr::detrend(spectra_df, wav = wavenumbers_detrend, p = 3)
+    spectra_SNV <- standardNormalVariate(spectra_detrend)
+    return(spectra_SNV)
+  }
+
+pretreatment.fillpeaks <- function(spectra_df, lambda_fp = 1, hwi_fp = 10 , it_fp = 6, int_fp = 200)
+  {
+    spectra_fillpeaks <- baseline.fillPeaks(spectra = spectra_df, 
+                          lambda = lambda_fp,        # 2nd derivative penalty for primary smoothing
+                          hwi = hwi_fp,           # Half width of local windows
+                          it = it_fp,            # Number of iterations in suppression loop
+                          int = int_fp)         # Number of buckets to divide spectra into
+    corrected_spectra <- spectra_fillpeaks$corrected
+    return(corrected_spectra)
+  }
+pretreatment.snvsavgol <- function(spectra_df, m = 1, p = 3, w =21)
+  {
+    spectra_SNV <- standardNormalVariate(spectra_df)
+    spectra_SG <- savitzkyGolay(spectra_SNV, m , p , w )
+    # m=differentiation order, p= polynomial order, w= window size
+    return(spectra_SG)
+  }
+
+```
+
+#### Plot Spectra Function
+
+```{r}
+
+
+plot.spectra <- function(spectra, sample, title)
+{
+  x_vals <- as.numeric(sub("X", "", colnames(spectra))) #wavenumbers
+  y_vals <- spectra
+  area <- c(max(x_vals), min(x_vals))
+  
+  unique_sample <- unique(sample)
+  if (length(unique_sample) < 3) {
+    color_palette <- c("red", "blue")[1:length(unique_sample)]  
+  } else {
+    color_palette <- brewer.pal(min(length(unique_sample), 11), "Set1")
+  }
+  color_map <- setNames(color_palette, unique_sample)
+  line_colors <- adjustcolor(color_map[as.character(sample)], alpha.f = 0.3)
+  
+  matplot(x = x_vals,
+          y = t(y_vals),
+          lty = 1, 
+          type = "l", 
+          xlab = "Wavenumber [1/cm]",
+          ylab = "Intensity [-]",
+          font = 2, 
+          font.lab = 2, 
+          lab = c(20,15,10), 
+          xlim = area,
+          main = paste(title ,"max Wavenumber = ",
+                       max(x_vals),", min Wavenumber = ",
+                       min(x_vals), 
+                       sep="") ,
+          cex.main = 0.9,
+          col = line_colors, 
+          bty = "l", 
+          family = "sans", 
+          xaxs = "i")
+  grid(lwd = 0.8)
+  
+  legend("topright",                            
+         legend = unique_sample,               
+         col = color_map[unique_sample], 
+         lty = 1, 
+         bty = "n", 
+         cex = 0.8, 
+         inset = 0.02)
+}
+
+
+
+
+```
+
+### Plot Spectra
+
+The most obvious difference between the samples is spotted on around 5200 1/cm.
+
+```{r message=FALSE, warning=FALSE}
+
+#wavenumbers_to_plot <- as.numeric(sub("X", "", colnames(filtered_spectra)))
+sample <- data_filtered$sample
+plot.spectra(filtered_spectra, sample, title=" Limited Spectra ")
+
+
+pretreated_spectra_detrend_snv <- pretreatment.detrendsnv(filtered_spectra, p=3)
+plot.spectra(pretreated_spectra_detrend_snv, sample, title= "Detrend - SNV ")
+
+pretreated_spectra_fillpeaks <- pretreatment.fillpeaks(filtered_spectra)
+plot.spectra(pretreated_spectra_fillpeaks, sample, title= "Fillpeaks ")
+
+pretreated_spectra_snv_savgol <- pretreatment.snvsavgol(filtered_spectra)
+plot.spectra(pretreated_spectra_snv_savgol, sample, title= "SNV-SavGol 1st Deriv ")
+```
+
+# PCA
+### PCA parameters
+
+```{r message=FALSE, warning=FALSE}
+
+# PCA Parameters
+x_PC <- 1  # PC on x-axis of score plot
+y_PC <- 2  # PC on y-axis of score plot
+rank <- 10      # optionally, a number specifying the maximal rank, i.e., maximal number of principal components to be used
+center <- TRUE  # a logical value indicating whether the variables should be shifted to be zero centered
+scale <- FALSE   # a logical value indicating whether the variables should be scaled
+# to have unit variance before the analysis takes place
+tol <- NULL     # a value indicating the magnitude below which components should be omitted
+retx <- TRUE    # a logical value indicating whether the rotated variables should be returned.
+#color_palette <- c("red", "blue", "green", "purple", "orange", "violet", 
+#                   "cadetblue","magenta","gold",
+#                   "mediumpurple", "grey")
+
+```
+
+### Run PCA
+
+```{r eval=FALSE, message=FALSE, warning=FALSE, include=FALSE}
+spectra_matrix <- data.matrix(filtered_spectra)
+
+# Normalization
+norm.factors <- apply(spectra_matrix, 1, function(x){sqrt(sum(x^2))})
+spectra_matrix <- sweep(spectra_matrix, 1, norm.factors, "/")
+
+# Run PCA
+PCA <- prcomp(spectra_matrix,
+              retx = retx,
+              center = center,
+              rank. = rank,
+              tol = tol,
+              scale. = scale)
+
+# Store explained variance
+variances <- PCA$sdev^2 / sum(PCA$sdev^2)
+
+# Compute cumulative explained variance
+cum_explained_var <- cumsum(variances)
+```
+
+### PCA Plot Functions
+
+```{r message=FALSE, warning=FALSE}
+
+### Plot cumulative explained variance
+plot.explained.variance <- function(rank, cum_explained_var){
+plot(x= 1:rank,
+     y= cum_explained_var[1:rank]*100, 
+     xlab = "Number of Principal Components",
+     ylab = "Explained Variance [%]",
+     type = "b",
+     col = "dimgrey", 
+     pch = 21, 
+     bg = "darkgrey",
+     font = 1, 
+     font.lab = 2,
+     lab = c(10,20,20),
+     xaxt = "n")
+axis(side = 1, at = 1:rank, labels = 1:rank, font = 1) # add x-axis labels
+
+grid()
+}
+
+
+
+### Scores Plot
+plot.scores <- function(sample, PCA, variances){
+unique_sample <- unique(sample)
+color_palette <- brewer.pal(min(length(unique_sample), 11), "Spectral")
+color_map <- setNames(color_palette, unique_sample)
+
+# Adjust margins to create space for the legend
+par(mar = c(5, 5,5,6))  # Increased right margin
+
+plot(x = PCA$x[, x_PC], 
+     y = PCA$x[, y_PC],
+     xlab = paste("Scores of", "PC", x_PC, "[", round(variances[x_PC] * 100, 1), "%]", sep = " "),
+     ylab = paste("Scores of", "PC", y_PC, "[", round(variances[y_PC] * 100, 1), "%]", sep = " "),
+     col = "grey",
+     bg = color_map[as.character(sample)], 
+     pch = 21,
+     cex = 1.2,
+     font.lab = 2)
+
+grid(lwd = 0.8)
+abline(h = 0, v = 0)
+}
+
+
+### Loadings Plot
+plot.loadings <- function(filtered_spectra, PCA){
+wavenumbers <- as.numeric(sub("X", "", colnames(filtered_spectra)))
+
+# Extract the loadings for PC1 to PC3
+loadings_matrix <- PCA$rotation[, 1:3]
+
+# Plot PC1
+plot(wavenumbers, 
+     loadings_matrix[, 1], 
+     type = "l", 
+     col = "blue", 
+     lwd = 2, 
+     xlab = "Wavelength (nm)", 
+     ylab = "Loadings", 
+     ylim = range(loadings_matrix), 
+     font.lab = 2)
+
+# Add PC2 and PC3
+lines(wavenumbers, loadings_matrix[, 2], col = "red", lwd = 2)
+lines(wavenumbers, loadings_matrix[, 3], col = "forestgreen", lwd = 2)
+
+abline(h = 0, lty = 2)
+
+grid()
+legend("topright", 
+       legend = c("PC1", "PC2", "PC3"), 
+       col = c("blue", "red", "forestgreen"), 
+       lwd = 2, 
+       bty = "n")
+}
+```
+
+# PCA Plots Original
+
+```{r message=FALSE, warning=FALSE}
+
+spectra_matrix <- data.matrix(filtered_spectra)
+
+# Normalization
+norm.factors <- apply(spectra_matrix, 1, function(x){sqrt(sum(x^2))})
+spectra_matrix <- sweep(spectra_matrix, 1, norm.factors, "/")
+
+# Run PCA
+PCA <- prcomp(spectra_matrix,
+              retx = retx,
+              center = center,
+              rank. = rank,
+              tol = tol,
+              scale. = scale)
+
+# Store explained variance
+variances <- PCA$sdev^2 / sum(PCA$sdev^2)
+
+# Compute cumulative explained variance
+cum_explained_var <- cumsum(variances)
+
+unique_sample <- unique(data_filtered$sample)
+plot.scores(unique_sample, PCA, variances)
+
+plot.explained.variance(rank, cum_explained_var)
+
+plot.loadings(filtered_spectra, PCA)
+
+```
+
+# PCA Plots Detrend - SNV
+
+```{r message=FALSE, warning=FALSE}
+
+spectra_matrix <- data.matrix(pretreated_spectra_detrend_snv)
+
+# Normalization
+norm.factors <- apply(spectra_matrix, 1, function(x){sqrt(sum(x^2))})
+spectra_matrix <- sweep(spectra_matrix, 1, norm.factors, "/")
+
+# Run PCA
+PCA <- prcomp(spectra_matrix,
+              retx = retx,
+              center = center,
+              rank. = rank,
+              tol = tol,
+              scale. = scale)
+
+# Store explained variance
+variances <- PCA$sdev^2 / sum(PCA$sdev^2)
+
+# Compute cumulative explained variance
+cum_explained_var <- cumsum(variances)
+
+sample <- data_filtered$sample
+plot.scores(sample, PCA, variances)
+
+plot.explained.variance(rank, cum_explained_var)
+
+plot.loadings(pretreated_spectra_detrend_snv, PCA)
+
+```
+
+# PCA Plots Fillpeaks
+
+```{r message=FALSE, warning=FALSE}
+
+spectra_matrix <- data.matrix(pretreated_spectra_fillpeaks)
+
+# Normalization
+norm.factors <- apply(spectra_matrix, 1, function(x){sqrt(sum(x^2))})
+spectra_matrix <- sweep(spectra_matrix, 1, norm.factors, "/")
+
+# Run PCA
+PCA <- prcomp(spectra_matrix,
+              retx = retx,
+              center = center,
+              rank. = rank,
+              tol = tol,
+              scale. = scale)
+
+# Store explained variance
+variances <- PCA$sdev^2 / sum(PCA$sdev^2)
+
+# Compute cumulative explained variance
+cum_explained_var <- cumsum(variances)
+
+sample <- data_filtered$sample
+plot.scores(sample, PCA, variances)
+
+plot.explained.variance(rank, cum_explained_var)
+
+plot.loadings(pretreated_spectra_fillpeaks, PCA)
+
+```
+
+# PCA Plots SNV - Savitzky-Golay
+
+```{r message=FALSE, warning=FALSE}
+
+spectra_matrix <- data.matrix(pretreated_spectra_snv_savgol)
+
+# Normalization
+norm.factors <- apply(spectra_matrix, 1, function(x){sqrt(sum(x^2))})
+spectra_matrix <- sweep(spectra_matrix, 1, norm.factors, "/")
+
+# Run PCA
+PCA <- prcomp(spectra_matrix,
+              retx = retx,
+              center = center,
+              rank. = rank,
+              tol = tol,
+              scale. = scale)
+
+# Store explained variance
+variances <- PCA$sdev^2 / sum(PCA$sdev^2)
+
+# Compute cumulative explained variance
+cum_explained_var <- cumsum(variances)
+
+sample <- data_filtered$sample
+plot.scores( sample, PCA, variances)
+
+plot.explained.variance(rank, cum_explained_var)
+
+plot.loadings(pretreated_spectra_snv_savgol, PCA)
+
+```

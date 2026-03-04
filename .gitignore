@@ -1,2 +1,6 @@
 *.csv
 *.csv
+*.xlsx
+input_data/
+model_evaluation_notebook/
+test/

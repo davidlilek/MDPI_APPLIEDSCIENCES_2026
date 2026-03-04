@@ -1,0 +1,308 @@
+[
+    {
+        "model": "PLS",
+        "baseline_corr": "savgol11",
+        "Test_RMSE": 1.2061530273481942,
+        "Test_R2": 0.8876005196993517,
+        "Train_RMSE": 1.0255314351012093,
+        "Train_R2": 0.9318872853249022,
+        "CV_R2": 0.8964110227199059,
+        "training_time": 5.3753440380096436,
+        "prediction_time": 0.004037141799926758,
+        "best_params": {
+            "model__n_components": 15
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    },
+    {
+        "model": "LSSVM",
+        "baseline_corr": "savgol11",
+        "Test_RMSE": 1.218596493864923,
+        "Test_R2": 0.8852693829733972,
+        "Train_RMSE": 0.9562439102115786,
+        "Train_R2": 0.9407801094698781,
+        "CV_R2": 0.896557670518791,
+        "training_time": 1.256983995437622,
+        "prediction_time": 0.003581523895263672,
+        "best_params": {
+            "model__sigma": 1.0,
+            "model__gamma": 10.0
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    },
+    {
+        "model": "PLS",
+        "baseline_corr": "fillpeaks",
+        "Test_RMSE": 1.4768441817580167,
+        "Test_R2": 0.8839064140162441,
+        "Train_RMSE": 1.2537472293223644,
+        "Train_R2": 0.883436814384872,
+        "CV_R2": 0.8558510969632855,
+        "training_time": 5.423547983169556,
+        "prediction_time": 0.004239082336425781,
+        "best_params": {
+            "model__n_components": 5
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    },
+    {
+        "model": "LSSVM",
+        "baseline_corr": "fillpeaks",
+        "Test_RMSE": 1.2848653453337295,
+        "Test_R2": 0.9121272728744823,
+        "Train_RMSE": 1.0212191650018172,
+        "Train_R2": 0.9226644197362789,
+        "CV_R2": 0.8699114384817653,
+        "training_time": 1.1550047397613525,
+        "prediction_time": 0.0037183761596679688,
+        "best_params": {
+            "model__sigma": 1.0,
+            "model__gamma": 0.1
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    },
+    {
+        "model": "PLS",
+        "baseline_corr": "snv",
+        "Test_RMSE": 1.1228304372886948,
+        "Test_R2": 0.9222974644161492,
+        "Train_RMSE": 1.0102266974232028,
+        "Train_R2": 0.9289659674255392,
+        "CV_R2": 0.883294947351215,
+        "training_time": 5.9016828536987305,
+        "prediction_time": 0.005052804946899414,
+        "best_params": {
+            "model__n_components": 15
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    },
+    {
+        "model": "LSSVM",
+        "baseline_corr": "snv",
+        "Test_RMSE": 1.1682191732295546,
+        "Test_R2": 0.9158884770015239,
+        "Train_RMSE": 0.9863506378141789,
+        "Train_R2": 0.9322839765681274,
+        "CV_R2": 0.8923537011601621,
+        "training_time": 1.3012495040893555,
+        "prediction_time": 0.0035979747772216797,
+        "best_params": {
+            "model__sigma": 1.0,
+            "model__gamma": 10.0
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    },
+    {
+        "model": "PLS",
+        "baseline_corr": "savgol21",
+        "Test_RMSE": 1.2475864206344816,
+        "Test_R2": 0.9110953781797687,
+        "Train_RMSE": 0.9877902345996171,
+        "Train_R2": 0.9298163242591142,
+        "CV_R2": 0.8781893751771688,
+        "training_time": 5.248802900314331,
+        "prediction_time": 0.0038073062896728516,
+        "best_params": {
+            "model__n_components": 20
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    },
+    {
+        "model": "LSSVM",
+        "baseline_corr": "savgol21",
+        "Test_RMSE": 1.1813419812219454,
+        "Test_R2": 0.9202860488292409,
+        "Train_RMSE": 1.0184256569542602,
+        "Train_R2": 0.9253954497070174,
+        "CV_R2": 0.8802402470860592,
+        "training_time": 1.1852757930755615,
+        "prediction_time": 0.0034770965576171875,
+        "best_params": {
+            "model__sigma": 1.0,
+            "model__gamma": 10.0
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    },
+    {
+        "model": "PLS",
+        "baseline_corr": "detrend",
+        "Test_RMSE": 1.303559270905753,
+        "Test_R2": 0.9123081330264158,
+        "Train_RMSE": 0.9594575437125825,
+        "Train_R2": 0.9311649615045089,
+        "CV_R2": 0.888031675324915,
+        "training_time": 5.736518383026123,
+        "prediction_time": 0.004088878631591797,
+        "best_params": {
+            "model__n_components": 15
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    },
+    {
+        "model": "LSSVM",
+        "baseline_corr": "detrend",
+        "Test_RMSE": 1.3017269987165716,
+        "Test_R2": 0.9125544777084998,
+        "Train_RMSE": 0.970862292417678,
+        "Train_R2": 0.9295187977697787,
+        "CV_R2": 0.8961127455446976,
+        "training_time": 1.258207082748413,
+        "prediction_time": 0.003623485565185547,
+        "best_params": {
+            "model__sigma": 1.0,
+            "model__gamma": 10.0
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    },
+    {
+        "model": "PLS",
+        "baseline_corr": "savgol5",
+        "Test_RMSE": 1.2084289487810786,
+        "Test_R2": 0.9029697035521603,
+        "Train_RMSE": 0.9645818599173929,
+        "Train_R2": 0.9368952452396229,
+        "CV_R2": 0.878182370856562,
+        "training_time": 5.32702898979187,
+        "prediction_time": 0.003987789154052734,
+        "best_params": {
+            "model__n_components": 15
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    },
+    {
+        "model": "LSSVM",
+        "baseline_corr": "savgol5",
+        "Test_RMSE": 1.212079228072364,
+        "Test_R2": 0.902382622902951,
+        "Train_RMSE": 0.9357871256820129,
+        "Train_R2": 0.9406066208665014,
+        "CV_R2": 0.8839093465139538,
+        "training_time": 1.253950834274292,
+        "prediction_time": 0.003627777099609375,
+        "best_params": {
+            "model__sigma": 1.0,
+            "model__gamma": 1.0
+        },
+        "settings": {
+            "split": {
+                "type": "random",
+                "test_size": 0.25
+            },
+            "scale": true,
+            "pca": {
+                "enabled": false,
+                "n_comps": 15
+            }
+        }
+    }
+]
