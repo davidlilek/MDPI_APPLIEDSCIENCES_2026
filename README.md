@@ -59,7 +59,7 @@ The workflows cover spectral cleaning and baseline correction, optional feature 
 
 ### Spectral preprocessing
 
-The R scripts provide instrument-specific spectral cleanup, data selection/subsetting, and baseline correction. The stored results also include comparisons of Savitzky–Golay preprocessing configurations. Exact preprocessing settings should be checked in the corresponding scripts and result files rather than assumed to be identical across instruments.
+The R scripts provide instrument-specific spectral cleanup (`clean_up_spectra_XXX.R`), data selection/subsetting, and baseline correction. The stored results also include comparisons of Savitzky–Golay preprocessing configurations. Exact preprocessing settings should be checked in the corresponding scripts and result files rather than assumed to be identical across instruments.
 
 #### Baseline correction and spectral preprocessing
 
@@ -91,7 +91,7 @@ The Python regression utilities include implementations/configurations for:
 - Support vector regression (SVR)
 - Least-squares support vector machines (LS-SVM)
 
-Additional modules implement classification models and experimental CNN-related code. **The presence of a model in the utilities does not imply that it was used for every reported experiment.** Refer to the individual JSON outputs for the recorded comparisons.
+Additional modules implement classification models and experimental CNN-related code which were not part of the publication. **The presence of a model in the utilities does not imply that it was used for every reported experiment.** Refer to the individual JSON outputs for the recorded comparisons.
 
 The regression runner supports optional `StandardScaler` preprocessing and PCA inside a scikit-learn pipeline, followed by model hyperparameter search. Its current checked-in configuration selects `PLS New`, uses a random 25% test split, enables scaling, disables PCA, and specifies four cross-validation splits repeated ten times. These are **script defaults**, not necessarily the settings for every saved experiment.
 
@@ -117,6 +117,15 @@ For the publication notebooks, install Jupyter in an appropriate environment if 
 
 ## Running the analysis
 
+### Connecting baseline-corrected spectra to regression
+
+The regression workflow uses the **preprocessed spectral CSV files as its input**, rather than applying baseline correction within the Python regression script. First, run the relevant R preprocessing workflow to generate the corrected spectra (e.g., SNV, MSC, ALS, or detrending) and place the resulting CSV files in the directory configured as `input_dir` in `src/scripts/run_hyper_param_search.py`.
+
+The regression runner uses `util.get_files(input_dir)` to discover CSV files and loops over them individually. For each file, `prep_util.get_baseline_corr_type(csv_file)` extracts the preprocessing label from the filename, and `prep_util.load_feature_set_from_csv(csv_path)` loads the features and targets. The script then runs the configured regression model and hyperparameter search and records the preprocessing label alongside the evaluation results. Thus, different spectral preprocessing variants can be compared using the same regression workflow, provided the files follow the expected naming and data-format conventions.
+
+**Important:** `input_dir` must point to the folder containing the **already preprocessed** CSV files. The checked-in default points to a Bruker MPA `enzyme_samples` preprocessing directory; it is not a portable path. Additional scaling and optional PCA configured in the Python pipeline are separate from the earlier R-based spectral preprocessing.
+
+
 1. **Provide the input data.** Obtain the spectral datasets through the study's designated data-access route and place them in the directories expected by the scripts, or update the input paths to your local dataset locations. The supplied archive does not contain the original input datasets.
 2. **Preprocess spectra.** Review the R scripts in `restex_data_analysis/src/scripts/` and their `source()` statements. Several use machine-specific paths such as `~/restex/...`; update these paths before running.
 3. **Configure model experiments.** Open `restex_data_analysis/src/scripts/run_hyper_param_search.py` and edit `input_dir`, `output_file`, `plot_path`, `models`, and `settings`. The checked-in regression script currently uses an absolute `/proj/restex/...` path that will not work on most computers.
@@ -125,14 +134,7 @@ For the publication notebooks, install Jupyter in an appropriate environment if 
    ```bash
    python src/scripts/run_hyper_param_search.py
    ```
-
-5. **For classification experiments**, configure the paths and settings in `src/scripts/classification_run_hyper_param_search.py`, then run:
-
-   ```bash
-   python src/scripts/classification_run_hyper_param_search.py
-   ```
-
-6. **Inspect results** in `output/` and use the notebooks in `vizualization_4publication/` to explore model comparisons, spectral visualizations, feature importance, loadings, cotton ratios, and timing results. Notebook file paths may also require local adjustment.
+5. **Inspect results** in `output/` and use the notebooks in `vizualization_4publication/` to explore model comparisons, spectral visualizations, feature importance, loadings, cotton ratios, and timing results. Notebook file paths may also require local adjustment.
 
 > The commands above describe the intended entry points; successful end-to-end execution has **not** been verified without the original datasets and path configuration. The scripts also append `1` to an output filename if that file already exists, rather than overwriting it.
 
@@ -145,3 +147,4 @@ The `restex_data_analysis/output/` directory contains model-evaluation JSON file
 If you use this repository, please cite the associated article:
 
 *NIR Spectroscopy and Machine Learning for the Quantification of Blended Textiles: Towards Improved Understanding for Textile Recycling.* **Applied Sciences** (2026), 16(7), 3242. https://doi.org/10.3390/app16073242
+
